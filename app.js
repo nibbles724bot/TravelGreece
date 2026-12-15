@@ -30,11 +30,9 @@ itinerary.forEach((d, i) => {
   el.className = 'day';
   el.dataset.category = d[0];
   el.dataset.rhythm = d[9];
-  const tints = { paros: '#f1eedc', naxos: '#e8eff0', santorini: '#f4e8dc' };
-  el.style.setProperty('--tint', tints[d[0]] || '#edf0e5');
   el.innerHTML = `
     <div class="day-top">
-      <span class="day-no">Day ${String(i + 1).padStart(2, '0')}</span>
+      <span class="day-no">第 ${i + 1} 天</span>
       <div class="day-meta"><span class="day-date">${date.getUTCMonth() + 1}/${date.getUTCDate()}（${weekday}）</span><span class="rhythm-badge rhythm-${d[9]}">${rhythms[d[9]]}</span></div>
     </div>
     <div class="day-body"><span class="place">${d[1]}</span><h3>${d[2]}</h3>
@@ -64,5 +62,5 @@ controls.forEach(el=>el.addEventListener('input',updateBudget));document.getElem
 const checklist=[['護照與入境資格','依國籍查 2027 入境及轉機規定'],['三人房確認','確認可住 3 位成人及床型'],['國際機票與保險','確認日期、行李與保障需求'],['船票與國內航班','開賣後核對轉乘與行李'],['租車與還車安排','國際駕照、三人行李車型、自排及還車營業時間'],['古蹟與修道院','確認預約、休息日及服裝'],['網路與離線地圖','eSIM／漫遊、下載訂單'],['外套、防滑鞋與轉接頭','海風吹拂，晚上加一件']];
 let saved=[];try{const value=JSON.parse(localStorage.getItem('greece-checks')||'[]');if(Array.isArray(value))saved=value.filter(n=>Number.isInteger(n)&&n>=0&&n<checklist.length)}catch{}
 checklist.forEach(([title,note],i)=>{const label=document.createElement('label');label.className='check-item';label.innerHTML=`<input type="checkbox" data-check="${i}" ${saved.includes(i)?'checked':''}><span>${title}<small>${note}</small></span>`;document.getElementById('checks').append(label)});
-function updateChecks(){const checked=[...document.querySelectorAll('[data-check]:checked')].map(el=>Number(el.dataset.check));document.getElementById('check-progress').textContent=`已準備好 ${checked.length} / ${checklist.length} 項`;try{localStorage.setItem('greece-checks',JSON.stringify(checked))}catch{document.getElementById('check-progress').textContent+='（此瀏覽器無法儲存）'}}
+function updateChecks(){const checked=[...document.querySelectorAll('[data-check]:checked')].map(el=>Number(el.dataset.check));document.getElementById('check-progress').textContent=`已準備好 ${checked.length} / ${checklist.length} 項`;document.getElementById('hop').style.setProperty('--packed',checked.length/checklist.length);try{localStorage.setItem('greece-checks',JSON.stringify(checked))}catch{document.getElementById('check-progress').textContent+='（此瀏覽器無法儲存）'}}
 document.querySelectorAll('[data-check]').forEach(el=>el.addEventListener('change',updateChecks));document.getElementById('clear-checklist').addEventListener('click',()=>{document.querySelectorAll('[data-check]').forEach(el=>el.checked=false);updateChecks()});updateChecks();document.querySelector('.print').addEventListener('click',()=>{const details=[...document.querySelectorAll('.day details')];const opened=details.map(el=>el.open);details.forEach(el=>el.open=true);window.print();details.forEach((el,i)=>el.open=opened[i])});
