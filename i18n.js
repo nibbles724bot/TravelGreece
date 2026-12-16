@@ -8,7 +8,9 @@ const languages = {
 };
 const phrases = new Map(translations.map(row => [row[0], row]));
 const translatedAttributes = ['aria-label', 'alt'];
-const picker = document.getElementById('lang');
+const langButton = document.getElementById('lang-button');
+const langMenu = document.getElementById('lang-menu');
+const langOptions = [...langMenu.children];
 let language = 'zh-Hant';
 
 const formatDate = (month, day, options) =>
@@ -88,15 +90,15 @@ function localize(root) {
 function setLanguage(next) {
   language = next;
   document.documentElement.lang = next;
-  picker.value = next;
+  langOptions.forEach(option => option.setAttribute('aria-checked', String(option.dataset.lang === next)));
   document.getElementById('lang-code').textContent = languages[next].code;
   localize(document.documentElement);
   const description = document.querySelector('meta[name=description]');
   description.content = localized(description, 'content', description.content);
 }
 
-picker.addEventListener('change', () => {
-  setLanguage(picker.value);
+function chooseLanguage(next) {
+  setLanguage(next);
   try { localStorage.setItem('greece-lang', language); } catch {}
   // A ?lang= link only sets the starting language; the reader's own choice replaces it.
   const url = new URL(location.href);
@@ -104,6 +106,40 @@ picker.addEventListener('change', () => {
     url.searchParams.delete('lang');
     history.replaceState(null, '', url);
   }
+}
+
+function toggleLangMenu(open) {
+  langMenu.hidden = !open;
+  langButton.setAttribute('aria-expanded', String(open));
+  if (open) langOptions.find(option => option.dataset.lang === language).focus({ preventScroll: true });
+}
+
+langButton.addEventListener('click', () => toggleLangMenu(langMenu.hidden));
+langButton.addEventListener('keydown', event => {
+  if (event.key !== 'ArrowDown') return;
+  event.preventDefault();
+  toggleLangMenu(true);
+});
+langMenu.addEventListener('click', event => {
+  const option = event.target.closest('[data-lang]');
+  if (!option) return;
+  chooseLanguage(option.dataset.lang);
+  toggleLangMenu(false);
+  langButton.focus({ preventScroll: true });
+});
+langMenu.addEventListener('keydown', event => {
+  const at = langOptions.indexOf(document.activeElement);
+  const target = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: -1 }[event.key];
+  if (target !== undefined) {
+    event.preventDefault();
+    langOptions.at(target % langOptions.length).focus();
+  } else if (event.key === 'Escape') {
+    toggleLangMenu(false);
+    langButton.focus({ preventScroll: true });
+  } else if (event.key === 'Tab') toggleLangMenu(false);
+});
+document.addEventListener('pointerdown', event => {
+  if (!langMenu.hidden && !event.target.closest('.lang')) toggleLangMenu(false);
 });
 
 new MutationObserver(records => records.forEach(record => {
