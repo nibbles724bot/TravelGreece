@@ -32,10 +32,11 @@
 - 可調人數、國際機票及歐元換算的即時預算
 - 本機儲存行前清單與列印版
 - 手機版（760px 以下）以底部分頁切換畫面，行程用日期列或左右滑動逐日瀏覽，各分頁記住捲動位置
+- 右上角可切換中文、英文、希臘文，選擇會存在裝置上；也可用網址指定，例如 `?lang=el`、`?lang=en`
 - 可加入手機主畫面，以獨立視窗開啟（`manifest.webmanifest`；未提供離線快取）
 - 首頁顯示出發倒數；旅行期間自動翻到當天行程
 - 鍵盤操作與降低動畫偏好支援
-- 插畫與照片均隨專案提供；圓體字 Huninn 由 Google Fonts 載入，無法連線時改用系統字體
+- 插畫與照片均隨專案提供；圓體字 Huninn 與 M PLUS Rounded 1c（希臘文）由 Google Fonts 載入，無法連線時改用系統字體
 
 ## 預覽與檢查
 
@@ -45,7 +46,7 @@
 python3 -m http.server 8000
 ```
 
-開啟 http://localhost:8000 。語法檢查：`node --check app.js && node --check gallery.js && node --check shell.js && node --check assets/photos/catalog.js`。
+開啟 http://localhost:8000 。語法檢查：`node --check app.js && node --check gallery.js && node --check shell.js && node --check i18n.js && node --check translations.js && node --check assets/photos/catalog.js`。
 
 ## GitHub Pages
 
@@ -67,5 +68,7 @@ python3 -m http.server 8000
 ## 照片與授權
 
 實景照片存於 `assets/photos/`，來源及各自授權完整記錄於 `mainland.json`、`islands.json` 及網站使用的 `catalog.js`。照片依原作者授權使用，已縮小尺寸與壓縮；網頁縮圖用 CSS 裁切顯示，放大檢視保留完整畫面。照片授權與網站程式碼分開，不因收錄於本專案而變更。
+
+`translations.js` 是中、英、希對照表，`i18n.js` 依中文原文套用翻譯；修改中文內容時，要同步更新對照表裡同一句的中文與譯文，否則該句會維持中文。
 
 `shell.js` 負責手機分頁、逐日滑動與倒數；`gallery.js` 負責景點照片、放大視窗與授權資訊；`app.js` 在每一天的資料中指定照片 key 與旅行節奏，對應代表景點。移動日照片為目的地預覽，實際景觀依季節與天氣而異。

@@ -21,12 +21,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --check app.js && node --check gallery.js && node --check shell.js && node --check assets/photos/catalog.js
+      - run: node --check app.js && node --check gallery.js && node --check shell.js && node --check i18n.js && node --check translations.js && node --check assets/photos/catalog.js
       - uses: actions/configure-pages@v5
       - name: Prepare static website
         run: |
           mkdir -p _site
-          cp index.html style.css app.js gallery.js shell.js manifest.webmanifest _site/
+          cp index.html style.css app.js gallery.js shell.js i18n.js translations.js manifest.webmanifest _site/
           cp -R assets _site/
       - uses: actions/upload-pages-artifact@v3
         with:

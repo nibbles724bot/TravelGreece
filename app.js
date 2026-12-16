@@ -39,7 +39,7 @@ itinerary.forEach((d, i) => {
       <ul class="schedule"><li><b>早上</b><span>${d[3]}</span></li><li><b>午後</b><span>${d[4]}</span></li><li><b>傍晚</b><span>${d[5]}</span></li></ul>
       <details><summary>交通與兔兔筆記</summary><p>${d[7]}</p></details>
     </div>
-    <div class="night">宿：${d[6]}<a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d[8])}">看地圖</a></div>`;
+    <div class="night"><span><span>宿：</span><span>${d[6]}</span></span><a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d[8])}">看地圖</a></div>`;
   el.querySelector('.day-top').after(createPhotoFigure(d[10]));
   days.append(el);
 });
