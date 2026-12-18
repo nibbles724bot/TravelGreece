@@ -2,6 +2,8 @@
 // Phone app shell: tab screens, swipeable days and the departure countdown.
 // Wider windows keep one long page; style.css decides which layout applies.
 const phone = matchMedia('(max-width: 760px)');
+// Each day has its own address, #day-1 to #day-19.
+const dayFromHash = hash => { const match = /^#day-(\d+)$/.exec(hash); return match ? Number(match[1]) - 1 : -1; };
 const screenOf = { '': 'home', '#': 'home', '#route': 'home', '#itinerary': 'days', '#transport': 'move', '#budget': 'money', '#checklist': 'pack' };
 const screens = [...document.querySelectorAll('[data-screen]')];
 const tabs = [...document.querySelectorAll('header nav a')];
@@ -13,7 +15,9 @@ const tripStart = new Date(2027, 8, 24);
 const now = new Date();
 const daysUntil = Math.round((tripStart - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
 const onTrip = daysUntil <= 0 && -daysUntil < dayCards.length;
-let currentDay = onTrip ? -daysUntil : 0;
+const linkedDay = dayFromHash(location.hash);
+let currentDay = dayCards[linkedDay] ? linkedDay : onTrip ? -daysUntil : 0;
+const screenFor = hash => dayCards[dayFromHash(hash)] ? 'days' : screenOf[hash] || 'home';
 let currentScreen;
 
 const countdown = document.getElementById('countdown');
@@ -38,6 +42,8 @@ function markDay(index, behavior = motion()) {
   dayButtons.forEach((button, i) => i === index ? button.setAttribute('aria-current', 'date') : button.removeAttribute('aria-current'));
   const button = dayButtons[index];
   strip.scrollTo({ left: button.offsetLeft - (strip.clientWidth - button.offsetWidth) / 2, behavior });
+  // Keep the address on the day in view, without a history entry for every swipe.
+  if (currentScreen === 'days' && location.hash !== `#day-${index + 1}`) history.replaceState(null, '', `#day-${index + 1}`);
 }
 
 function goToDay(index, behavior = motion()) {
@@ -92,21 +98,50 @@ function showScreen(name) {
 document.addEventListener('click', event => {
   const link = event.target.closest('a[href^="#"]');
   if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
-  const day = link.dataset.day;
-  if (!phone.matches && day === undefined) return;
-  event.preventDefault();
   const hash = link.getAttribute('href');
+  const day = dayFromHash(hash);
+  if (!phone.matches && !dayCards[day]) return;
+  event.preventDefault();
   if (hash !== (location.hash || '#')) history.pushState(null, '', hash);
-  if (phone.matches) showScreen(screenOf[hash] || 'home');
-  if (day !== undefined) goToDay(Number(day), phone.matches ? 'instant' : motion());
+  if (dayCards[day]) currentDay = day;
+  if (phone.matches) showScreen(screenFor(hash));
+  if (dayCards[day]) goToDay(day, phone.matches ? 'instant' : motion());
 });
-addEventListener('popstate', () => showScreen(screenOf[location.hash] || 'home'));
-phone.addEventListener('change', () => { currentScreen = undefined; showScreen(screenOf[location.hash] || 'home'); });
+addEventListener('popstate', () => {
+  const day = dayFromHash(location.hash);
+  if (dayCards[day]) currentDay = day;
+  showScreen(screenFor(location.hash));
+  if (dayCards[day]) goToDay(day, 'instant');
+});
+phone.addEventListener('change', () => { currentScreen = undefined; showScreen(screenFor(location.hash)); });
 let dayWidth = days.clientWidth;
 addEventListener('resize', () => {
   if (phone.matches && currentScreen === 'days' && days.clientWidth !== dayWidth) goToDay(currentDay, 'instant');
   dayWidth = days.clientWidth;
 });
 
+// Share a day by its address, in the language the reader is using.
+days.addEventListener('click', async event => {
+  const button = event.target.closest('.share-day');
+  if (!button) return;
+  const index = Number(button.dataset.day);
+  const url = new URL(`#day-${index + 1}`, location.href);
+  if (typeof language === 'string' && language !== 'zh-Hant') url.searchParams.set('lang', language);
+  else url.searchParams.delete('lang');
+  const title = `${dayCards[index].querySelector('.day-no').textContent}: ${dayCards[index].querySelector('h3').textContent}`;
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try { await navigator.share({ title, url: url.href }); } catch {}
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(url.href);
+    button.textContent = '已複製連結';
+    setTimeout(() => { button.textContent = '分享這天'; }, 2000);
+  } catch {
+    history.pushState(null, '', `#day-${index + 1}`); // Leave the address in the bar to copy by hand.
+  }
+});
+
 markDay(currentDay, 'instant');
-showScreen(screenOf[location.hash] || 'home');
+showScreen(screenFor(location.hash));
+if (!phone.matches && dayCards[linkedDay]) goToDay(linkedDay, 'instant');

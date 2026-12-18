@@ -147,8 +147,10 @@ nav a:hover{background:var(--sun)}
 .day details{margin-top:14px;border-top:var(--hair);font-size:14px;color:var(--muted)}
 .day summary{padding:10px 0 4px;color:var(--sea)}
 .day details p{margin:4px 0 0}
-.night{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 20px;border-top:var(--hair);font-size:14px}
-.map-link{display:inline-flex;align-items:center;min-height:44px;flex-shrink:0;color:var(--sea);text-decoration:underline;text-underline-offset:4px}
+.night{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:6px 20px;border-top:var(--hair);font-size:14px}
+.day-actions{display:flex;gap:16px;margin-left:auto}
+.share-day{padding:0;background:none;border:0;font-size:14px}
+.share-day,.map-link{display:inline-flex;align-items:center;min-height:44px;flex-shrink:0;color:var(--sea);text-decoration:underline;text-underline-offset:4px}
 
 /* Transport */
 .transport{display:grid;grid-template-columns:.85fr 1.3fr;gap:64px}
@@ -323,7 +325,7 @@ footer p{margin:0;font-size:15px}
 @media print{
   :root{--gutter:0px}
   header{position:static}
-  header nav,.tools,.hero-actions,.filters,.budget-controls,.text-link,.map-link,.stop-link,.photo-dialog,.section::before,.date-tag{display:none!important}
+  header nav,.tools,.hero-actions,.filters,.budget-controls,.text-link,.day-actions,.stop-link,.photo-dialog,.section::before,.date-tag{display:none!important}
   body{font-size:11pt}
   .section,.hero{padding-block:18px;background:none}
   .hero-art{max-width:300px}h1{font-size:30px}h2{font-size:22px}

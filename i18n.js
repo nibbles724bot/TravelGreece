@@ -97,8 +97,29 @@ function setLanguage(next) {
   description.content = localized(description, 'content', description.content);
 }
 
+// Text changes length between languages, which reflows the page. Keep what the reader
+// was looking at in the same spot, including after the Greek font arrives.
+function keepInPlace(change) {
+  const header = document.querySelector('header').getBoundingClientRect().bottom;
+  // The highest block that starts on screen, in whichever column or card is in view.
+  let anchor, best = Infinity;
+  for (const element of document.querySelectorAll('main :is(h1, h2, h3, p, li, figure, article, .day, label)')) {
+    const box = element.getBoundingClientRect();
+    if (box.height && box.top >= header - 1 && box.top < best && box.left < innerWidth && box.right > 0) {
+      anchor = element;
+      best = box.top;
+    }
+  }
+  const before = anchor?.getBoundingClientRect().top;
+  change();
+  if (!anchor || scrollY === 0) return;
+  const restore = () => scrollBy({ top: anchor.getBoundingClientRect().top - before, behavior: 'instant' });
+  restore();
+  document.fonts.ready.then(restore);
+}
+
 function chooseLanguage(next) {
-  setLanguage(next);
+  keepInPlace(() => setLanguage(next));
   try { localStorage.setItem('greece-lang', language); } catch {}
   // A ?lang= link only sets the starting language; the reader's own choice replaces it.
   const url = new URL(location.href);

@@ -28,6 +28,7 @@ itinerary.forEach((d, i) => {
   const weekday = ['日','一','二','三','四','五','六'][date.getUTCDay()];
   const el = document.createElement('article');
   el.className = 'day';
+  el.id = `day-${i + 1}`;
   el.dataset.category = d[0];
   el.dataset.rhythm = d[9];
   el.innerHTML = `
@@ -39,7 +40,7 @@ itinerary.forEach((d, i) => {
       <ul class="schedule"><li><b>早上</b><span>${d[3]}</span></li><li><b>午後</b><span>${d[4]}</span></li><li><b>傍晚</b><span>${d[5]}</span></li></ul>
       <details><summary>交通與兔兔筆記</summary><p>${d[7]}</p></details>
     </div>
-    <div class="night"><span><span>宿：</span><span>${d[6]}</span></span><a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d[8])}">看地圖</a></div>`;
+    <div class="night"><span><span>宿：</span><span>${d[6]}</span></span><span class="day-actions"><button class="share-day" type="button" data-day="${i}">分享這天</button><a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d[8])}">看地圖</a></span></div>`;
   el.querySelector('.day-top').after(createPhotoFigure(d[10]));
   days.append(el);
 });

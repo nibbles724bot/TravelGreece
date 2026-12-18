@@ -323,4 +323,6 @@ const translations = [
   ["Lefkes 山村", "The village of Lefkes", "Το χωριό Λεύκες"],
   ["帕羅斯內陸 Lefkes 村的白色屋舍沿丘陵層疊，村邊有綠樹和教堂鐘塔。", "White houses layered over the hills in the inland village of Lefkes, Paros, with trees and a church bell tower", "Λευκά σπίτια στους λόφους, στο χωριό Λεύκες στο εσωτερικό της Πάρου, με δέντρα και καμπαναριό"],
   ["走進島中央的山村，把午後留給白色巷子與咖啡香。", "Head inland to a mountain village for an afternoon of white lanes and coffee.", "Στο εσωτερικό του νησιού, ένα απόγευμα με λευκά σοκάκια και άρωμα καφέ."],
+  ["分享這天", "Share this day", "Κοινοποίηση ημέρας"],
+  ["已複製連結", "Link copied", "Ο σύνδεσμος αντιγράφηκε"],
 ];
