@@ -1,6 +1,6 @@
 'use strict';
-// Phone app shell: tab screens, swipeable days and the departure countdown.
-// Wider windows keep one long page; style.css decides which layout applies.
+// App shell: one screen per tab, swipeable days on phones, and the departure countdown.
+// style.css decides the layout for each width; printing shows every screen.
 const phone = matchMedia('(max-width: 760px)');
 // Each day has its own address, #day-1 to #day-19.
 const dayFromHash = hash => { const match = /^#day-(\d+)$/.exec(hash); return match ? Number(match[1]) - 1 : -1; };
@@ -86,13 +86,12 @@ function showScreen(name) {
   currentScreen = name;
   screens.forEach(section => section.classList.toggle('is-current', section.dataset.screen === name));
   tabs.forEach(tab => {
-    if (phone.matches && screenOf[tab.hash] === name) tab.setAttribute('aria-current', 'page');
+    if (screenOf[tab.hash] === name) tab.setAttribute('aria-current', 'page');
     else tab.removeAttribute('aria-current');
   });
-  if (!phone.matches) return;
   // Return to where each tab was left; tapping the open tab goes to its top.
   scrollTo({ top: changed ? scrollMemory[name] || 0 : 0, behavior: changed ? 'instant' : motion() });
-  if (name === 'days' && changed) goToDay(currentDay, 'instant');
+  if (phone.matches && name === 'days' && changed) goToDay(currentDay, 'instant');
 }
 
 document.addEventListener('click', event => {
@@ -100,12 +99,11 @@ document.addEventListener('click', event => {
   if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
   const hash = link.getAttribute('href');
   const day = dayFromHash(hash);
-  if (!phone.matches && !dayCards[day]) return;
   event.preventDefault();
   if (hash !== (location.hash || '#')) history.pushState(null, '', hash);
   if (dayCards[day]) currentDay = day;
-  if (phone.matches) showScreen(screenFor(hash));
-  if (dayCards[day]) goToDay(day, phone.matches ? 'instant' : motion());
+  showScreen(screenFor(hash));
+  if (dayCards[day]) goToDay(day, 'instant');
 });
 addEventListener('popstate', () => {
   const day = dayFromHash(location.hash);

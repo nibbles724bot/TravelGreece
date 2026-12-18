@@ -11,7 +11,7 @@
 }
 *,::before{box-sizing:border-box}
 [hidden]{display:none!important}
-html{scroll-behavior:smooth;scroll-padding-top:96px;-webkit-text-size-adjust:100%}
+html{scrollbar-gutter:stable;scroll-behavior:smooth;scroll-padding-top:96px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--round);font-size:16px;line-height:1.8}
 button,input,select{font:inherit;color:inherit}
 button,a,input,select,summary,label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -43,7 +43,17 @@ header{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-
 .brand{display:flex;align-items:center;gap:10px;font-size:22px;white-space:nowrap}
 nav{display:flex;gap:6px}
 nav a{padding:7px 15px;border-radius:99px;font-size:15px}
-nav a:hover{background:var(--sun)}
+nav a:hover{background:var(--sky)}
+nav a[aria-current]{background:var(--sun)}
+
+/* One page per tab at every width; print keeps the whole booklet. */
+@media screen{
+  .js [data-screen]:not(.is-current){display:none!important}
+  .js main{min-height:calc(100dvh - 160px)}
+  .js main>.is-current:not(.is-current + .is-current)::before{display:none}
+  .js .is-current{animation:screen-in .2s ease-out}
+}
+@keyframes screen-in{from{opacity:0}}
 .tab-icon,.short{display:none}
 .outline{display:inline-flex;align-items:center;gap:7px;min-height:42px;background:#fff;border:var(--line);border-radius:99px;padding:5px 17px;font-size:14px}
 .outline:hover{background:var(--sun)}
@@ -232,7 +242,7 @@ footer p{margin:0;font-size:15px}
   :root{--gutter:18px}
   html{scroll-behavior:auto;scroll-padding-top:var(--bar)}
   body{padding-bottom:var(--tabs);min-height:100dvh;overscroll-behavior-y:none}
-  .js [data-screen]:not(.is-current),.js footer{display:none!important}
+  .js footer{display:none!important}
   h2{font-size:25px}
   header{height:calc(var(--bar) + env(safe-area-inset-top));padding-block:env(safe-area-inset-top) 0}
   .brand{font-size:20px;min-height:44px}.brand img{width:26px;height:34px}
